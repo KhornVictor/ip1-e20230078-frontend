@@ -1,4 +1,5 @@
 import type {
+  AdminUpdateUserPayload,
   RecipeQueryParams,
   RecipeStatus,
   ReportStatus,
@@ -9,7 +10,10 @@ import { fetchWithCache, invalidateCache } from '@/hooks/useQueryCache'
 import { adminApiService } from '@/services/admin.service'
 
 export const adminRequests = {
-  async listUsers(params: { q?: string; page?: number; limit?: number } = {}, force = false) {
+  async listUsers(
+    params: { q?: string; role?: UserRole; page?: number; limit?: number } = {},
+    force = false,
+  ) {
     return fetchWithCache(
       `admin:users:${JSON.stringify(params)}`,
       () => adminApiService.listUsers(params),
@@ -17,9 +21,25 @@ export const adminRequests = {
     )
   },
 
+  async getUserDetail(id: string, force = false) {
+    return fetchWithCache(
+      `admin:user-detail:${id}`,
+      () => adminApiService.getUserDetail(id),
+      { ttlMs: 15_000, force },
+    )
+  },
+
+  async updateUser(id: string, payload: AdminUpdateUserPayload) {
+    const res = await adminApiService.updateUser(id, payload)
+    invalidateCache('admin:users:')
+    invalidateCache(`admin:user-detail:${id}`)
+    return res
+  },
+
   async changeUserRole(id: string, role: UserRole) {
     const res = await adminApiService.updateUserRole(id, role)
     invalidateCache('admin:users:')
+    invalidateCache(`admin:user-detail:${id}`)
     return res
   },
 

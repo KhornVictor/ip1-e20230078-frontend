@@ -56,8 +56,8 @@ function toggleTheme() {
     </div>
 
     <div class="flex flex-wrap gap-2 pt-2 border-t border-border">
-      <AppButton size="sm" variant="outline" @click="router.push('/profile/feedback')">Report & Feedback</AppButton>
-      <AppButton size="sm" variant="outline" @click="router.push('/profile/support')">Help & Support</AppButton>
+      <AppButton size="sm" variant="outline" @click="router.push('/settings/feedback')">Report & Feedback</AppButton>
+      <AppButton size="sm" variant="outline" @click="router.push('/settings/support')">Help & Support</AppButton>
     </div>
   </div>
 </template>

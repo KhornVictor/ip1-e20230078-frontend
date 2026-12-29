@@ -1,40 +1,53 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
+export type ButtonVariant =
+  | 'primary'
+  | 'outline'
+  | 'secondary'
+  | 'ghost'
+  | 'danger'
+  | 'transparent'
+
 interface Props {
-  variant?: 'primary' | 'outline' | 'secondary' | 'ghost' | 'danger' | 'transparent'
+  variant?: ButtonVariant | '' | null
   size?: 'sm' | 'md'
   active?: boolean
   type?: 'button' | 'submit'
   disabled?: boolean
+  fallbackClass?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  variant: 'outline',
   size: 'md',
   active: false,
   type: 'button',
   disabled: false,
+  fallbackClass: '',
 })
+
+const variantClasses: Record<ButtonVariant, string> = {
+  primary: 'bg-primary text-primary-foreground border border-primary hover:bg-primary-hover',
+  outline:
+    'bg-card text-foreground border border-input hover:bg-accent hover:text-accent-foreground',
+  secondary: 'bg-secondary text-secondary-foreground border border-border hover:bg-accent',
+  danger: 'bg-destructive text-destructive-foreground border border-destructive hover:opacity-90',
+  ghost: 'bg-transparent text-foreground border border-transparent hover:bg-muted',
+  transparent: 'bg-transparent text-foreground border border-transparent hover:text-accent-foreground',
+}
+
+const DEFAULT_FALLBACK_CLASS =
+  'bg-muted/60 text-foreground border border-border/80 hover:bg-muted hover:border-primary/40 hover:text-foreground'
 
 const classes = computed(() => {
   const sizes = props.size === 'sm' ? 'px-3 py-1.5 text-xs' : 'px-4 py-2 text-sm'
-  if (props.active || props.variant === 'primary') {
-    return `${sizes} bg-primary text-primary-foreground border border-primary hover:bg-primary-hover`
+  if (props.active) {
+    return `${sizes} ${variantClasses.primary}`
   }
-  if (props.variant === 'secondary') {
-    return `${sizes} bg-secondary text-secondary-foreground border border-border hover:bg-accent`
+  if (props.variant && props.variant in variantClasses) {
+    return `${sizes} ${variantClasses[props.variant]}`
   }
-  if (props.variant === 'danger') {
-    return `${sizes} bg-destructive text-destructive-foreground border border-destructive hover:opacity-90`
-  }
-  if (props.variant === 'ghost') {
-    return `${sizes} bg-transparent text-foreground border border-transparent hover:bg-muted`
-  }
-  if (props.variant === 'transparent') {
-    return `${sizes} text-foreground hover:text-accent-foreground`
-  }
-  return `${sizes} bg-card text-foreground border border-input hover:bg-accent hover:text-accent-foreground`
+  return `${sizes} ${props.fallbackClass.trim() || DEFAULT_FALLBACK_CLASS}`
 })
 </script>
 

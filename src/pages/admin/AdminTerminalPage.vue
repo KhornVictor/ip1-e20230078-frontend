@@ -34,7 +34,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+  <section class="mx-auto px-4 sm:px-6 py-6 space-y-5">
     <div class="rounded-2xl border border-border bg-card p-5 flex flex-wrap items-center justify-between gap-4">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-secondary flex items-center justify-center">

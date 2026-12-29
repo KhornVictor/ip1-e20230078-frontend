@@ -167,7 +167,7 @@ onMounted(() => {
         shape="rounded"
         variant="matcha"
       />
-      <div class="flex-1 min-w-[200px] space-y-2">
+      <div class="flex-1 min-w-50 space-y-2">
         <div class="space-y-0.5">
           <p class="text-sm font-semibold text-foreground">Profile Photo</p>
           <p class="text-xs text-muted-foreground">JPG, PNG, WEBP, or GIF up to 5 MB.</p>

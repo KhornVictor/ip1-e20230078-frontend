@@ -2,9 +2,8 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Clock, Layers, Loader2, RotateCcw, Star, Utensils } from 'lucide-vue-next'
-import type { Category, CleanRecipeView, CreateRecipePayload, ReviewItem, Tag } from '@/api/types'
+import type { Category, CleanRecipeView, ReviewItem, Tag } from '@/api/types'
 import RecipeDetail, { type RecipeDetailReview } from '@/components/ui/recipe/RecipeDetail.vue'
-import RecipeFormModal from '@/components/ui/recipe/RecipeFormModal.vue'
 import { useNotification } from '@/composables/useNotification'
 import { useAuthSession } from '@/hooks/useAuthSession'
 import { adminRequests } from '@/requests/admin.requests'
@@ -40,8 +39,6 @@ const loadedRelatedKey = ref('')
 const failedRelatedImages = ref<Record<string, boolean>>({})
 const relatedScrollRef = ref<HTMLElement | null>(null)
 const relatedSentinelRef = ref<HTMLElement | null>(null)
-const showEditModal = ref(false)
-const savingEdit = ref(false)
 const actionPending = ref(false)
 let detailRequestGeneration = 0
 let relatedRequestGeneration = 0
@@ -568,27 +565,6 @@ async function handleDeleteReview(reviewId: string) {
   }
 }
 
-async function handleEditSubmit(payload: CreateRecipePayload) {
-  if (!recipe.value || savingEdit.value) return
-  savingEdit.value = true
-  try {
-    const updated =
-      role.value === 'ADMIN'
-        ? await adminRequests.updateRecipe(recipe.value.id, payload)
-        : await recipeRequests.updateMemberRecipe(recipe.value.id, payload)
-    if (updated) {
-      recipe.value = updated
-    }
-    showEditModal.value = false
-    notifySuccess('Recipe updated successfully.')
-    await loadDetail(true, true)
-  } catch (error) {
-    notifyClientError(extractApiErrorMessage(error))
-  } finally {
-    savingEdit.value = false
-  }
-}
-
 async function handleDeleteRecipe() {
   if (!recipe.value || actionPending.value) return
   actionPending.value = true
@@ -692,7 +668,7 @@ function cardStaggerStyle(index: number): Record<string, string> {
         @toggle-save="handleToggleSave"
         @toggle-follow="handleToggleFollow"
         @toggle-hide="handleToggleHide"
-        @edit-recipe="showEditModal = true"
+        @edit-recipe="router.push(`/recipes/${recipe.id}/edits`)"
         @delete-recipe="handleDeleteRecipe"
         @open-author="(authorId) => router.push(`/chefs/${authorId}`)"
         @open-auth="(m) => router.push({ path: `/${m}`, query: { redirect: route.fullPath } })"
@@ -883,16 +859,6 @@ function cardStaggerStyle(index: number): Record<string, string> {
         </div>
       </aside>
     </div>
-
-    <RecipeFormModal
-      :visible="showEditModal"
-      :categories="categories"
-      :tags="tags"
-      :initial-recipe="recipe"
-      :submitting="savingEdit"
-      @close="showEditModal = false"
-      @submit="handleEditSubmit"
-    />
   </section>
 </template>
 

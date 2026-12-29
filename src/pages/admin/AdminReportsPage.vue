@@ -64,7 +64,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-4">
+  <section class="mx-auto px-4 sm:px-6 py-6 space-y-4">
     <div class="flex items-center gap-2 text-xs">
       <span class="font-semibold text-muted-foreground">Status:</span>
       <select

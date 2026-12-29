@@ -179,8 +179,45 @@ export interface AdminUserRecord {
   role: UserRole
   avatarFileId?: string | null
   avatarUrl?: string | null
+  recipeCount?: number
+  followerCount?: number
   createdAt: string
   updatedAt: string
+}
+
+export interface AdminUserOverviewStats {
+  recipeCount: number
+  publishedRecipeCount: number
+  hiddenRecipeCount: number
+  followerCount: number
+  followingCount: number
+  reviewCount: number
+  favoriteCount: number
+  reportCount: number
+}
+
+export interface AdminUserRecentRecipe {
+  id: string
+  title: string
+  status: RecipeStatus
+  difficulty: Difficulty
+  cookingTimeMinutes: number
+  imageUrl: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+export interface AdminUserDetail extends AdminUserRecord {
+  stats: AdminUserOverviewStats
+  recentRecipes: AdminUserRecentRecipe[]
+}
+
+export interface AdminUpdateUserPayload {
+  name?: string
+  email?: string
+  role?: UserRole
+  avatarUrl?: string | null
+  avatarFileId?: string | null
 }
 
 export interface AdminModerationReport {

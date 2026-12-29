@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import UserAvatar from '@/components/ui/avatar/UserAvatar.vue'
-import { ChevronLeft, Bell, ChefHat, Menu, Search, Shield } from 'lucide-vue-next'
+import { ChevronLeft, Bell, Menu, Search } from 'lucide-vue-next'
 import type { ViewerRole } from '@/api/types'
 import AppButton from '../button/AppButton.vue'
 import ButtonIcon from '../button/ButtonIcon.vue'
@@ -108,12 +108,6 @@ onBeforeUnmount(() => {
   }
 })
 
-function navTabClass(isActive: boolean): string {
-  return isActive
-    ? 'bg-background text-primary font-semibold'
-    : 'text-primary-foreground/90 hover:bg-primary-foreground/15 hover:text-primary-foreground'
-}
-
 function iconActionClass(isActive = false): string {
   return isActive
     ? 'bg-background! text-primary!'
@@ -184,51 +178,6 @@ function iconActionClass(isActive = false): string {
 
       <!-- Role-Based Navigation & Session Controls -->
       <div class="flex items-center gap-2 sm:gap-3 flex-wrap pr-4 sm:pr-6">
-        <nav
-          v-if="role !== 'PUBLIC'"
-          aria-label="Primary navigation"
-          class="inline-flex rounded-lg overflow-hidden bg-primary-foreground/10 text-primary-foreground"
-        >
-          <button
-            type="button"
-            @click="$emit('navigate', '/explore')"
-            :class="navTabClass(activePath.startsWith('/explore'))"
-            class="px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer"
-          >
-            Explore
-          </button>
-
-          <button
-            type="button"
-            @click="$emit('navigate', '/saved')"
-            :class="navTabClass(activePath.startsWith('/saved'))"
-            class="px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer"
-          >
-            Saved
-          </button>
-
-          <button
-            v-if="role === 'MEMBER' || role === 'ADMIN'"
-            type="button"
-            @click="$emit('navigate', '/member/recipes')"
-            :class="navTabClass(activePath.startsWith('/member/recipes'))"
-            class="px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer inline-flex items-center gap-1"
-          >
-            <ChefHat class="w-3.5 h-3.5" />
-            <span>My Recipes</span>
-          </button>
-
-          <button
-            v-if="role === 'ADMIN'"
-            type="button"
-            @click="$emit('navigate', '/admin/recipes')"
-            :class="navTabClass(activePath.startsWith('/admin'))"
-            class="px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer inline-flex items-center gap-1"
-          >
-            <Shield class="w-3.5 h-3.5" />
-            <span>Admin</span>
-          </button>
-        </nav>
 
         <!-- Public Auth Buttons -->
         <template v-if="role === 'PUBLIC'">

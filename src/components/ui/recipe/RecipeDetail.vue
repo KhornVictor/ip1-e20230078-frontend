@@ -5,20 +5,18 @@ import {
   BarChart3,
   Bookmark,
   Clock,
-  Eye,
-  EyeOff,
-  Flag,
   Lock,
   LogIn,
-  Pencil,
   Star,
-  Trash2,
   UserPlus,
   Utensils,
   X,
 } from 'lucide-vue-next'
 import type { IngredientItem, RecipeStepItem, Tag, ViewerRole } from '@/api/types'
 import AppButton from '../button/AppButton.vue'
+import RecipeDetailGroupActionButton, {
+  type ButtonProps,
+} from '../button/RecipeDetailGroupActionButton.vue'
 import RecipeCommentItem, { type RecipeDetailReview } from './RecipeCommentItem.vue'
 
 export type { RecipeDetailReview }
@@ -152,13 +150,14 @@ const stats = computed(() => [
   { icon: Bookmark, label: 'Bookmarks', value: `${props.favoriteCount} saves` },
 ])
 
-function matchaActionClass(active = false): string {
-  const motion = 'transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-95'
-  if (active) {
-    return `${motion} bg-background! text-primary! border-transparent! hover:bg-secondary! hover:text-secondary-foreground!`
-  }
-  return `${motion} border-primary-foreground/25! bg-primary-foreground/15! text-primary-foreground! hover:bg-primary-foreground/25! hover:text-primary-foreground!`
-}
+const actionButtons = computed<ButtonProps>(() => ({
+  isShowingFollowButton: !props.isPublic,
+  isShowingSaveButton: !props.isPublic,
+  isShowingReportButton: !props.isPublic,
+  isShowingEditButton: Boolean(props.canEditOrDelete),
+  isShowingDeleteButton: Boolean(props.canEditOrDelete),
+  isShowingHideButton: props.role === 'ADMIN',
+}))
 
 function revealStyle(delayMs: number): Record<string, string> {
   return { '--reveal-delay': `${delayMs}ms` }
@@ -273,77 +272,20 @@ function handleReport() {
             </button>
           </div>
 
-          <div class="flex items-center gap-2 flex-wrap">
-            <AppButton
-              v-if="!isPublic"
-              size="sm"
-              :disabled="actionBusy"
-              :variant="isFollowing ? 'secondary' : 'ghost'"
-              :class="matchaActionClass(isFollowing)"
-              @click="emit('toggleFollow')"
-            >
-              {{ isFollowing ? 'Following' : 'Follow' }}
-            </AppButton>
-            <AppButton
-              v-if="!isPublic"
-              size="sm"
-              :disabled="actionBusy"
-              :variant="isSaved ? 'secondary' : 'ghost'"
-              :class="matchaActionClass(isSaved)"
-              @click="emit('toggleSave')"
-            >
-              <Bookmark
-                class="w-3.5 h-3.5 transition-transform duration-200"
-                :class="isSaved ? 'fill-current scale-110' : ''"
-              />
-              <span>{{ isSaved ? 'Saved' : 'Save' }}</span>
-            </AppButton>
-            <AppButton
-              v-if="!isPublic"
-              size="sm"
-              :disabled="actionBusy"
-              variant="transparent"
-              :class="matchaActionClass()"
-              @click="showReportForm = !showReportForm"
-            >
-              <Flag class="w-3.5 h-3.5 text-rose-200" />
-              <span>Report</span>
-            </AppButton>
-            <AppButton
-              v-if="canEditOrDelete"
-              size="sm"
-              :disabled="actionBusy"
-              variant="transparent"
-              :class="matchaActionClass()"
-              @click="emit('editRecipe')"
-            >
-              <Pencil class="w-3.5 h-3.5" />
-              <span>Edit</span>
-            </AppButton>
-            <AppButton
-              v-if="canEditOrDelete"
-              size="sm"
-              :disabled="actionBusy"
-              variant="danger"
-              class="border-primary-foreground/20! transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-95"
-              @click="emit('deleteRecipe')"
-            >
-              <Trash2 class="w-3.5 h-3.5" />
-              <span>Delete</span>
-            </AppButton>
-            <AppButton
-              v-if="role === 'ADMIN'"
-              size="sm"
-              :disabled="actionBusy"
-              variant="ghost"
-              :class="matchaActionClass()"
-              @click="emit('toggleHide')"
-            >
-              <component :is="recipe.status === 'PUBLISHED' ? EyeOff : Eye" class="w-3.5 h-3.5" />
-              <span>{{ recipe.status === 'PUBLISHED' ? 'Hide' : 'Publish' }}</span>
-            </AppButton>
-          </div>
-        </div>
+          <RecipeDetailGroupActionButton
+            :buttons="actionButtons"
+            :is-following="isFollowing"
+            :is-saved="isSaved"
+            :action-busy="actionBusy"
+            :recipe-status="recipe.status"
+            @toggle-follow="emit('toggleFollow')"
+            @toggle-save="emit('toggleSave')"
+            @toggle-report="showReportForm = !showReportForm"
+            @edit-recipe="emit('editRecipe')"
+            @delete-recipe="emit('deleteRecipe')"
+            @toggle-hide="emit('toggleHide')"
+          />
+           </div>
       </div>
 
       <!-- Report Box -->

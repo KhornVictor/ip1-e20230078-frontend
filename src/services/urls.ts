@@ -39,6 +39,7 @@ export const MEMBER_URLS = {
 
 export const ADMIN_URLS = {
   users: '/admin/users',
+  userById: (id: string) => `/admin/users/${id}`,
   userRole: (id: string) => `/admin/users/${id}/role`,
   categories: '/admin/categories',
   categoryById: (id: string) => `/admin/categories/${id}`,

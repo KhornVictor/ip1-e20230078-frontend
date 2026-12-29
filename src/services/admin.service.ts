@@ -2,6 +2,8 @@ import axios from 'axios'
 import { api } from '@/api/api'
 import type {
   AdminModerationReport,
+  AdminUpdateUserPayload,
+  AdminUserDetail,
   AdminUserRecord,
   ApiSuccessEnvelope,
   Category,
@@ -20,6 +22,7 @@ import { unwrapData, unwrapPaginated } from './unwrap'
 export const adminApiService = {
   async listUsers(params: {
     q?: string
+    role?: UserRole
     page?: number
     limit?: number
   } = {}): Promise<PaginatedData<AdminUserRecord>> {
@@ -28,6 +31,24 @@ export const adminApiService = {
       { params },
     )
     return unwrapPaginated(res.data)
+  },
+
+  async getUserDetail(id: string): Promise<AdminUserDetail> {
+    const res = await api.get<ApiSuccessEnvelope<AdminUserDetail>>(
+      ADMIN_URLS.userById(id),
+    )
+    return unwrapData(res.data)
+  },
+
+  async updateUser(
+    id: string,
+    payload: AdminUpdateUserPayload,
+  ): Promise<AdminUserDetail> {
+    const res = await api.patch<ApiSuccessEnvelope<AdminUserDetail>>(
+      ADMIN_URLS.userById(id),
+      payload,
+    )
+    return unwrapData(res.data)
   },
 
   async updateUserRole(id: string, role: UserRole): Promise<AdminUserRecord> {

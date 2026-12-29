@@ -1,3 +1,4 @@
+import type { Component } from 'vue'
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import type { UserRole } from '@/api/types'
 import { useNotification } from '@/composables/useNotification'
@@ -15,6 +16,10 @@ declare module 'vue-router' {
     requiresAuth?: boolean
     roles?: UserRole[]
     breadcrumb?: string
+    navLabel?: string
+    navIcon?: Component
+    navOrder?: number
+    showInProfileNav?: boolean
   }
 }
 

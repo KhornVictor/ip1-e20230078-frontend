@@ -13,6 +13,16 @@ export const AdminRoutes: RouteRecordRaw[] = [
     },
   },
   {
+    path: 'admin/user/details',
+    name: 'admin-user-details',
+    component: () => import('@/pages/admin/AdminUserDetailsPage.vue'),
+    meta: {
+      requiresAuth: true,
+      roles: AuthAdmin,
+      breadcrumb: 'User Details',
+    },
+  },
+  {
     path: 'admin/recipes',
     name: 'admin-recipes',
     component: () => import('@/pages/admin/AdminRecipesPage.vue'),
